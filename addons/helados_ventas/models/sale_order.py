@@ -131,10 +131,16 @@ class SaleOrderLine(models.Model):
         if not cava:
             return
         product = self.product_id
+        # En el cliente web, order_line trae además una copia de esta misma línea con los
+        # valores anteriores, así que se suma esta línea y solo las otras ya guardadas.
+        # La confirmación del pedido vuelve a validar el total de todas las líneas.
+        otras = self.order_id.order_line.filtered(
+            lambda l: l.product_id == product and l.product_uom_id
+            and l._origin and l._origin != self._origin
+        )
         pedido = sum(
             line.product_uom_id._compute_quantity(line.product_uom_qty, product.uom_id)
-            for line in self.order_id.order_line
-            if line.product_id == product and line.product_uom_id
+            for line in otras + self
         )
         disponible = product.with_context(location=cava.id).free_qty
         if product.uom_id.compare(pedido, disponible) > 0:

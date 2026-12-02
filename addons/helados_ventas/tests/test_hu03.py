@@ -108,8 +108,19 @@ class TestHU03(TransactionCase):
                 with self.assertLogs("odoo.tests.form.onchange", level="WARNING") as log:
                     linea.product_uom_qty = 11
             self.assertIn("Existencias insuficientes en la Cava", log.output[0])
+            self.assertIn("se piden 11", log.output[0])
             with form.order_line.edit(0) as linea:
                 linea.product_uom_qty = 10
+
+    def test_e2_advertencia_suma_otras_lineas_del_producto(self):
+        pedido = self._pedido([(self.iris, 6)])
+        with Form(pedido) as form:
+            with form.order_line.new() as linea:
+                linea.product_id = self.iris
+                with self.assertLogs("odoo.tests.form.onchange", level="WARNING") as log:
+                    linea.product_uom_qty = 5
+            self.assertIn("se piden 11", log.output[0])
+            form.order_line.remove(1)
 
     def test_e2_no_confirma_sin_existencias(self):
         pedido = self._pedido([(self.iris, 11)])

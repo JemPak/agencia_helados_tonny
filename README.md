@@ -192,7 +192,7 @@ Las cantidades iniciales quedan en 0 hasta el primer conteo de la Cava.
 | E1 – Solicitud automática por stock mínimo | Cada vez que sale producto de la Cava (venta, entrega o cargue a un vehículo), Odoo revisa de inmediato la regla de ese producto. Si el previsto queda bajo el mínimo, crea o completa la **solicitud de presupuesto** a Tonny por la cantidad que falta para el máximo. Lo ya pedido cuenta, así que no duplica pedidos. El planificador diario de Odoo sigue corriendo como respaldo. |
 | E2 – Confirmar orden de compra | *Compras → Solicitudes de presupuesto → Confirmar pedido*: pasa a orden de compra y deja la **recepción pendiente** en la Cava. |
 | E3 – Registrar recepción en la Cava | *Inventario → Recepciones → Validar*: suma a la Cava y guarda fecha, proveedor y el nuevo campo **Validado por** (usuario que recibió). Si llega menos de lo pedido, se crea una recepción pendiente por la diferencia. |
-| Cantidades negativas o vacías | Odoo bloquea cantidades negativas (*No se permite reservar una cantidad negativa*) y no deja validar una recepción sin cantidades. Las pruebas lo verifican. |
+| Cantidades negativas o vacías | Una cantidad recibida negativa se rechaza con un mensaje (Odoo lo impedía en el detalle de la operación pero no en la línea que se edita en la recepción; se agregó la validación). Odoo no deja validar una recepción sin cantidades. Las pruebas cubren ambos casos. |
 
 **Mínimos y máximos desde la demanda mensual.** Cada producto tiene el campo *Demanda mensual*
 (entregado por la agencia). Con la demanda diaria `d = demanda / 30`:

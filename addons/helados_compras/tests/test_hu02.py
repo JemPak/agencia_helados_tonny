@@ -186,6 +186,15 @@ class TestHU02(TransactionCase):
             recepcion.move_ids.move_line_ids.quantity = -5
         self.assertEqual(self.konito.qty_cava, 4)
 
+    def test_e3_no_permite_cantidad_negativa_en_la_linea(self):
+        """Así lo digita el bodeguero en la pantalla de la recepción."""
+        orden = self._confirmar_orden()
+        recepcion = orden.picking_ids.with_user(self.bodeguero)
+        with self.assertRaises(UserError):
+            recepcion.move_ids.quantity = -5
+            recepcion.move_ids.flush_recordset()
+        self.assertEqual(self.konito.qty_cava, 4)
+
     def test_e4_no_valida_recepcion_vacia(self):
         orden = self._confirmar_orden()
         recepcion = orden.picking_ids.with_user(self.bodeguero)

@@ -1,8 +1,21 @@
-from odoo import models
+from odoo import api, models
+from odoo.exceptions import ValidationError
 
 
 class StockMove(models.Model):
     _inherit = "stock.move"
+
+    @api.constrains("quantity")
+    def _check_helados_cantidad_recibida(self):
+        """HU02 escenario 3: en una recepción no se aceptan cantidades negativas.
+        Odoo lo impide en el detalle de la operación, pero no en la línea del
+        movimiento que el bodeguero edita en la pantalla de la recepción."""
+        for move in self:
+            if move.picking_code == "incoming" and move.quantity < 0:
+                raise ValidationError(self.env._(
+                    "La cantidad recibida de %(producto)s no puede ser negativa.",
+                    producto=move.product_id.display_name,
+                ))
 
     def _action_done(self, cancel_backorder=False):
         moves = super()._action_done(cancel_backorder=cancel_backorder)
