@@ -189,10 +189,11 @@ Las cantidades iniciales quedan en 0 hasta el primer conteo de la Cava.
 | Criterio de aceptación | Implementación |
 |------------------------|----------------|
 | Configuración | Proveedor **Helados Tonny S.A.S.** registrado en los 16 productos con su precio de compra, y una **regla de stock mínimo/máximo en la Cava** por producto. La ruta Comprar está activa en el almacén. |
-| E1 – Solicitud automática por stock mínimo | Cada vez que sale producto de la Cava (venta, entrega o cargue a un vehículo), Odoo revisa de inmediato la regla de ese producto. Si el previsto queda bajo el mínimo, crea o completa la **solicitud de presupuesto** a Tonny por la cantidad que falta para el máximo. Lo ya pedido cuenta, así que no duplica pedidos. El planificador diario de Odoo sigue corriendo como respaldo. |
-| E2 – Confirmar orden de compra | *Compras → Solicitudes de presupuesto → Confirmar pedido*: pasa a orden de compra y deja la **recepción pendiente** en la Cava. |
-| E3 – Registrar recepción en la Cava | *Inventario → Recepciones → Validar*: suma a la Cava y guarda fecha, proveedor y el nuevo campo **Validado por** (usuario que recibió). Si llega menos de lo pedido, se crea una recepción pendiente por la diferencia. |
-| Cantidades negativas o vacías | Una cantidad recibida negativa se rechaza con un mensaje (Odoo lo impedía en el detalle de la operación pero no en la línea que se edita en la recepción; se agregó la validación). Odoo no deja validar una recepción sin cantidades. Las pruebas cubren ambos casos. |
+| Soporte – Solicitud automática por stock mínimo | Cada vez que sale producto de la Cava (venta, entrega o cargue a un vehículo), Odoo revisa de inmediato la regla de ese producto. Si el previsto queda bajo el mínimo, crea o completa la **solicitud de presupuesto** a Tonny por la cantidad que falta para el máximo. Lo ya pedido cuenta, así que no duplica pedidos. El planificador diario de Odoo sigue corriendo como respaldo. |
+| Soporte – Confirmar orden de compra | *Compras → Solicitudes de presupuesto → Confirmar pedido*: pasa a orden de compra y deja la **recepción pendiente** en la Cava. |
+| E1 – Recepción completa | *Inventario → Recepciones → Validar*: suma a la Cava y guarda fecha, proveedor y el nuevo campo **Validado por** (usuario que recibió). |
+| E2 – Recepción parcial | Si llega menos de lo pedido, solo se suma lo recibido y se crea una recepción pendiente por la diferencia. |
+| E3/E4 – Cantidades negativas o vacías | Una cantidad recibida negativa se rechaza con un mensaje (Odoo lo impedía en el detalle de la operación pero no en la línea que se edita en la recepción; se agregó la validación). Odoo no deja validar una recepción sin cantidades. Las pruebas cubren ambos casos. |
 
 **Mínimos y máximos desde la demanda mensual.** Cada producto tiene el campo *Demanda mensual*
 (entregado por la agencia). Con la demanda diaria `d = demanda / 30`:
@@ -261,8 +262,9 @@ Abrir caja (base) ─▶ Vender / cobrar pedidos ─▶ Devolver sobrantes ─�
 | Criterio de aceptación | Implementación |
 |------------------------|----------------|
 | E1 – Abrir sesión con base de efectivo | El repartidor abre la sesión de su vehículo e ingresa la base; queda como saldo inicial de la caja. |
-| E2 – Venta, pago y factura | Cada venta descuenta **en el momento** del inventario del vehículo y registra el pago. Si tiene cliente y se marca *Factura*, genera la factura publicada. Los **pedidos a domicilio** (HU03) se cobran desde el PdV con *Pedidos de venta*: Odoo cancela la entrega pendiente y descuenta una sola vez desde el vehículo. El repartidor ve en esa lista **los pedidos que le asignaron** (además de los propios). |
-| E3 – Devolver sobrantes y cerrar | En la sesión, **Devolver sobrantes** muestra lo que debería quedar en el vehículo (cargado − vendido); el repartidor anota lo que devuelve. Lo devuelto vuelve a la Cava; **lo que falta queda registrado como faltante** (cantidad y valor) a nombre del responsable y el vehículo queda en cero. **No se puede cerrar la caja sin este paso.** Al cerrar, Odoo compara efectivo esperado vs. contado; si la diferencia supera el tope, **solo un gerente** puede cerrar (Odoo lo controlaba solo en pantalla; aquí también en el servidor). |
+| E2 – Venta, pago y factura | Cada venta descuenta **en el momento** del inventario del vehículo y registra el pago. Si tiene cliente y se marca *Factura*, genera la factura publicada. |
+| E3 – Entrega y cobro de pedido asignado | Los **pedidos a domicilio** (HU03) se cobran desde el PdV con *Pedidos de venta*: Odoo cancela la entrega pendiente y descuenta una sola vez desde el vehículo. El repartidor ve en esa lista **los pedidos que le asignaron** (además de los propios). |
+| E4 – Devolver sobrantes y cerrar (agregado) | En la sesión, **Devolver sobrantes** muestra lo que debería quedar en el vehículo (cargado − vendido); el repartidor anota lo que devuelve. Lo devuelto vuelve a la Cava; **lo que falta queda registrado como faltante** (cantidad y valor) a nombre del responsable y el vehículo queda en cero. **No se puede cerrar la caja sin este paso.** Al cerrar, Odoo compara efectivo esperado vs. contado; si la diferencia supera el tope, **solo un gerente** puede cerrar (Odoo lo controlaba solo en pantalla; aquí también en el servidor). |
 
 Los faltantes se consultan en *Punto de Venta → Informes → Faltantes de ruta* (gerente).
 
