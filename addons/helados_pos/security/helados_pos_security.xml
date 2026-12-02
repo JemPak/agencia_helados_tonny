@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- HU04 escenario 3: el repartidor (vendedor "solo sus documentos") también ve y
+         cobra desde el PdV los pedidos a domicilio que le asignaron, aunque los haya
+         registrado otra persona. Las reglas del mismo grupo se combinan con O. -->
+    <record id="rule_pedido_asignado_repartidor" model="ir.rule">
+        <field name="name">Pedidos asignados al repartidor</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="domain_force">[('repartidor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+
+    <record id="rule_linea_pedido_asignado_repartidor" model="ir.rule">
+        <field name="name">Líneas de pedidos asignados al repartidor</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="domain_force">[('order_id.repartidor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+</odoo>

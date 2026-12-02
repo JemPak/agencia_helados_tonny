@@ -261,7 +261,7 @@ Abrir caja (base) ─▶ Vender / cobrar pedidos ─▶ Devolver sobrantes ─�
 | Criterio de aceptación | Implementación |
 |------------------------|----------------|
 | E1 – Abrir sesión con base de efectivo | El repartidor abre la sesión de su vehículo e ingresa la base; queda como saldo inicial de la caja. |
-| E2 – Venta, pago y factura | Cada venta descuenta **en el momento** del inventario del vehículo y registra el pago. Si tiene cliente y se marca *Factura*, genera la factura publicada. Los **pedidos a domicilio** (HU03) se cobran desde el PdV con *Pedidos de venta*: Odoo cancela la entrega pendiente y descuenta una sola vez desde el vehículo. |
+| E2 – Venta, pago y factura | Cada venta descuenta **en el momento** del inventario del vehículo y registra el pago. Si tiene cliente y se marca *Factura*, genera la factura publicada. Los **pedidos a domicilio** (HU03) se cobran desde el PdV con *Pedidos de venta*: Odoo cancela la entrega pendiente y descuenta una sola vez desde el vehículo. El repartidor ve en esa lista **los pedidos que le asignaron** (además de los propios). |
 | E3 – Devolver sobrantes y cerrar | En la sesión, **Devolver sobrantes** muestra lo que debería quedar en el vehículo (cargado − vendido); el repartidor anota lo que devuelve. Lo devuelto vuelve a la Cava; **lo que falta queda registrado como faltante** (cantidad y valor) a nombre del responsable y el vehículo queda en cero. **No se puede cerrar la caja sin este paso.** Al cerrar, Odoo compara efectivo esperado vs. contado; si la diferencia supera el tope, **solo un gerente** puede cerrar (Odoo lo controlaba solo en pantalla; aquí también en el servidor). |
 
 Los faltantes se consultan en *Punto de Venta → Informes → Faltantes de ruta* (gerente).

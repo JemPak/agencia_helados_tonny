@@ -150,6 +150,25 @@ class TestHU04(TransactionCase):
         self.assertEqual(pedido._helados_entregas().state, "cancel")
         self.assertEqual(pedido.order_line.qty_delivered, 4)
 
+    def test_e2_repartidor_ve_solo_los_pedidos_que_le_asignaron(self):
+        """El repartidor (ventas: solo sus documentos) busca desde el PdV los pedidos
+        que le asignaron aunque los haya registrado el administrador."""
+        vendedor = new_test_user(
+            self.env, login="repartidor_propios_hu04",
+            groups="point_of_sale.group_pos_user,sales_team.group_sale_salesman",
+        )
+        asignado = self.env["sale.order"].create({
+            "partner_id": self.cliente.id, "repartidor_id": vendedor.id,
+            "order_line": [Command.create({"product_id": self.konito.id, "product_uom_qty": 1})],
+        })
+        otro = self.env["sale.order"].create({
+            "partner_id": self.cliente.id,
+            "order_line": [Command.create({"product_id": self.konito.id, "product_uom_qty": 1})],
+        })
+        visibles = self.env["sale.order"].with_user(vendedor).search([("id", "in", (asignado | otro).ids)])
+        self.assertEqual(visibles, asignado)
+        self.assertEqual(asignado.with_user(vendedor).order_line.product_id, self.konito)
+
     # --- Escenario 3: devolver sobrantes y cerrar caja --------------------------
 
     def test_e3_cierre_cuadrado(self):
