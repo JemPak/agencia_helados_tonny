@@ -25,4 +25,41 @@
             </field>
         </field>
     </record>
+    <!-- Consulta de pedidos por ruta: filtrar por cliente, repartidor o vehículo -->
+    <record id="view_sales_order_filter_ruta" model="ir.ui.view">
+        <field name="name">sale.order.search.ruta</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="repartidor_id"/>
+                <field name="vehiculo_id"/>
+                <field name="municipio_entrega"/>
+            </field>
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="con_ruta" string="Con ruta asignada" domain="[('vehiculo_id', '!=', False)]"/>
+                <filter name="sin_ruta" string="Sin ruta asignada"
+                        domain="[('vehiculo_id', '=', False), ('state', '=', 'sale')]"/>
+                <separator/>
+                <filter name="agrupar_vehiculo" string="Vehículo" context="{'group_by': 'vehiculo_id'}"/>
+                <filter name="agrupar_repartidor" string="Repartidor" context="{'group_by': 'repartidor_id'}"/>
+                <filter name="agrupar_municipio" string="Municipio" context="{'group_by': 'municipio_entrega'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_pedidos_por_ruta" model="ir.actions.act_window">
+        <field name="name">Pedidos por ruta</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'sale')]</field>
+        <field name="context">{'search_default_agrupar_vehiculo': 1}</field>
+    </record>
+
+    <menuitem id="menu_pedidos_por_ruta"
+              name="Pedidos por ruta"
+              parent="sale.sale_order_menu"
+              action="action_pedidos_por_ruta"
+              sequence="3"/>
 </odoo>

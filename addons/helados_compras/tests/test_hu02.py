@@ -1,5 +1,6 @@
 """Pruebas de aceptación de la HU02 – Reabastecimiento y recepciones."""
 
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 
@@ -175,3 +176,21 @@ class TestHU02(TransactionCase):
         pendiente = orden.picking_ids.filtered(lambda p: p.state == "assigned")
         self.assertEqual(len(pendiente), 1)
         self.assertEqual(pendiente.move_ids.product_uom_qty, 6)
+
+    # --- Escenarios 3 y 4 del backlog: cantidades negativas o vacías -------------
+
+    def test_e3_no_permite_cantidades_negativas(self):
+        orden = self._confirmar_orden()
+        recepcion = orden.picking_ids.with_user(self.bodeguero)
+        with self.assertRaises(UserError):
+            recepcion.move_ids.move_line_ids.quantity = -5
+        self.assertEqual(self.konito.qty_cava, 4)
+
+    def test_e4_no_valida_recepcion_vacia(self):
+        orden = self._confirmar_orden()
+        recepcion = orden.picking_ids.with_user(self.bodeguero)
+        recepcion.move_ids.quantity = 0
+        with self.assertRaises(UserError):
+            recepcion.button_validate()
+        self.assertEqual(recepcion.state, "assigned")
+        self.assertEqual(self.konito.qty_cava, 4)

@@ -85,6 +85,7 @@ Luego, en **Aplicaciones**, quitar el filtro "Aplicaciones" y buscar e instalar:
    Contabilidad (con el plan de cuentas colombiano `l10n_co`).
 2. **Agencia de Helados – Pedidos y rutas** (`helados_ventas`): instala Ventas.
 3. **Agencia de Helados – Punto de Venta en ruta** (`helados_pos`): instala Punto de Venta.
+4. **Agencia de Helados – Informes de gerencia** (`helados_informes`).
 
 Al instalarse se carga el **catálogo inicial de la agencia** (16 productos con precio de compra y de venta).
 Las imágenes se descargan de heladostonny.com en ese momento; si no hay internet, el módulo se instala
@@ -191,6 +192,7 @@ Las cantidades iniciales quedan en 0 hasta el primer conteo de la Cava.
 | E1 – Solicitud automática por stock mínimo | Cada vez que sale producto de la Cava (venta, entrega o cargue a un vehículo), Odoo revisa de inmediato la regla de ese producto. Si el previsto queda bajo el mínimo, crea o completa la **solicitud de presupuesto** a Tonny por la cantidad que falta para el máximo. Lo ya pedido cuenta, así que no duplica pedidos. El planificador diario de Odoo sigue corriendo como respaldo. |
 | E2 – Confirmar orden de compra | *Compras → Solicitudes de presupuesto → Confirmar pedido*: pasa a orden de compra y deja la **recepción pendiente** en la Cava. |
 | E3 – Registrar recepción en la Cava | *Inventario → Recepciones → Validar*: suma a la Cava y guarda fecha, proveedor y el nuevo campo **Validado por** (usuario que recibió). Si llega menos de lo pedido, se crea una recepción pendiente por la diferencia. |
+| Cantidades negativas o vacías | Odoo bloquea cantidades negativas (*No se permite reservar una cantidad negativa*) y no deja validar una recepción sin cantidades. Las pruebas lo verifican. |
 
 **Mínimos y máximos desde la demanda mensual.** Cada producto tiene el campo *Demanda mensual*
 (entregado por la agencia). Con la demanda diaria `d = demanda / 30`:
@@ -271,6 +273,19 @@ queda pendiente; para volver a salir se carga de nuevo con una transferencia int
 vehículo. Bloquearlo exige modificar la pantalla del PdV (JavaScript). Se dejó así porque la devolución de
 sobrantes ya detecta cualquier diferencia entre lo cargado y lo vendido.
 
+### `helados_informes` – HU05 Informes de gerencia
+
+Menú *Punto de Venta → Informes → Informes de gerencia* (solo gerente):
+
+| Criterio de aceptación | Implementación |
+|------------------------|----------------|
+| E1 – Ventas por día y punto de venta | Tabla dinámica con días en filas y puntos de venta (Local, Camión, Moto 1, Moto 2) en columnas; total vendido y unidades. Se filtra o agrupa por repartidor (usuario) y tiene vista de gráfico. |
+| E2 – Existencias por ubicación | Tabla dinámica producto × ubicación (Cava, Local y vehículos) y lista con totales. |
+| E3 – Auditar cierres de caja | Lista de sesiones cerradas con base, efectivo esperado, contado, diferencia y faltante de producto. Por defecto muestra las que tienen diferencia; se agrupa por punto de venta o responsable. El esperado, el contado y la diferencia se guardan al cerrar para poder filtrar y totalizar. |
+
+Los pedidos a domicilio se consultan por ruta en *Ventas → Pedidos → Pedidos por ruta* (agrupados por
+vehículo, con filtros por cliente, repartidor, vehículo y municipio).
+
 ## Pruebas
 
 Las pruebas de aceptación de todos los módulos corren en una base temporal que se borra al terminar:
@@ -300,7 +315,8 @@ docker compose down -v           # ¡detener y BORRAR los datos! (ver Persistenc
 │   ├── helados_base/       # HU01: ubicaciones y catálogo (models, wizard, views, data, tests)
 │   ├── helados_compras/    # HU02: proveedor, reabastecimiento y recepciones
 │   ├── helados_ventas/     # HU03: pedidos a domicilio, repartidor/vehículo y cargue
-│   └── helados_pos/        # HU04: PdV por vehículo, sobrantes, faltantes y cierre de caja
+│   ├── helados_pos/        # HU04: PdV por vehículo, sobrantes, faltantes y cierre de caja
+│   └── helados_informes/   # HU05: informes de ventas, existencias y cierres de caja
 ├── config/
 │   └── odoo.conf.example   # plantilla de configuración de Odoo
 ├── scripts/
@@ -323,5 +339,5 @@ docker compose down -v           # ¡detener y BORRAR los datos! (ver Persistenc
 - [x] HU02 – Reglas de reabastecimiento y recepciones (`helados_compras`)
 - [x] HU03 – Pedidos a domicilio y cargue de vehículos (`helados_ventas`)
 - [x] HU04 – Punto de Venta por vehículo y cierre de sesión (`helados_pos`)
-- [ ] HU05 – Reportes para el gerente
+- [x] HU05 – Informes de gerencia (`helados_informes`)
 - [ ] Guion de pruebas de aceptación
