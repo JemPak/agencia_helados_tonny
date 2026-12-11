@@ -9,4 +9,9 @@
     <!-- Inventario: el bodeguero reporta y el administrador consulta -->
     <menuitem id="menu_reportar_dano_stock" name="Reportar producto dañado"
               parent="stock.menu_stock_adjustments" action="action_helados_reportar_dano" sequence="5"/>
+    <menuitem id="menu_productos_danados" name="Productos dañados"
+              parent="stock.menu_warehouse_report" action="action_productos_danados" sequence="51"/>
+    <menuitem id="menu_productos_danados_pos" name="Productos dañados"
+              parent="point_of_sale.menu_point_rep" action="action_productos_danados"
+              groups="point_of_sale.group_pos_manager" sequence="51"/>
 </odoo>

@@ -9,6 +9,7 @@
     "data": [
         "security/ir.model.access.csv",
         "wizard/reportar_dano_views.xml",
+        "views/stock_scrap_views.xml",
         "views/menus.xml",
     ],
     "application": False,
