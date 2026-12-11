@@ -16,7 +16,9 @@ class TestHU03(TransactionCase):
         cls.moto_1 = cls.env.ref("helados_base.location_moto_1")
         cls.konito = cls.env["product.product"].search([("default_code", "=", "CON-KON")])
         cls.iris = cls.env["product.product"].search([("default_code", "=", "PAL-IRI")])
-        cls.cliente = cls.env["res.partner"].create({"name": "Tienda de prueba", "city": "Jardín"})
+        cls.cliente = cls.env["res.partner"].create({
+            "name": "Tienda de prueba", "city": "Jardín", "street": "Calle 1 # 2-3", "phone": "3009990001",
+        })
         cls.repartidor = new_test_user(cls.env, login="repartidor_hu03", groups="base.group_user")
         cls.bodeguero = new_test_user(cls.env, login="bodeguero_hu03", groups="stock.group_stock_user")
         for product, cantidad in ((cls.konito, 20), (cls.iris, 10)):

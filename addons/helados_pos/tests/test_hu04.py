@@ -19,7 +19,9 @@ class TestHU04(TransactionCase):
         cls.efectivo = cls.config.payment_method_ids
         cls.konito = cls.env["product.product"].search([("default_code", "=", "CON-KON")])
         cls.iris = cls.env["product.product"].search([("default_code", "=", "PAL-IRI")])
-        cls.cliente = cls.env["res.partner"].create({"name": "Tienda de prueba", "city": "Jardín"})
+        cls.cliente = cls.env["res.partner"].create({
+            "name": "Tienda de prueba", "city": "Jardín", "street": "Calle 1 # 2-3", "phone": "3009990002",
+        })
         cls.repartidor = new_test_user(
             cls.env, login="repartidor_hu04",
             groups="point_of_sale.group_pos_user,stock.group_stock_user",
