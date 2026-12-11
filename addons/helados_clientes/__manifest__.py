@@ -8,6 +8,7 @@
     "license": "LGPL-3",
     "depends": ["helados_ventas"],
     "data": [
+        "views/res_partner_views.xml",
     ],
     "application": False,
     "installable": True,

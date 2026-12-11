@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- HU08 E2: al buscar por teléfono no importan espacios, guiones ni el +57 -->
+    <record id="view_res_partner_filter_telefono" model="ir.ui.view">
+        <field name="name">res.partner.search.telefono</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="telefono_normalizado" string="Teléfono (cualquier formato)"
+                       filter_domain="[('display_name', 'ilike', self)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- El teléfono y la dirección son los datos con los que se despacha (RN02) -->
+    <record id="view_partner_tree_telefono" model="ir.ui.view">
+        <field name="name">res.partner.list.telefono</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <field name="street" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="city" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>
