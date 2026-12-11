@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_helados_contingencia" model="ir.sequence">
+            <field name="name">Contingencia operativa</field>
+            <field name="code">helados.contingencia</field>
+            <field name="prefix">CTG/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

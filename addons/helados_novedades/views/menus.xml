@@ -5,6 +5,10 @@
               parent="point_of_sale.menu_point_root" sequence="20"/>
     <menuitem id="menu_reportar_dano_pos" name="Reportar producto dañado"
               parent="menu_novedades_pos" action="action_helados_reportar_dano" sequence="1"/>
+    <menuitem id="menu_reportar_contingencia_pos" name="Reportar contingencia"
+              parent="menu_novedades_pos" action="action_reportar_contingencia" sequence="2"/>
+    <menuitem id="menu_contingencias_pos" name="Contingencias"
+              parent="menu_novedades_pos" action="action_helados_contingencia" sequence="3"/>
 
     <!-- Inventario: el bodeguero reporta y el administrador consulta -->
     <menuitem id="menu_reportar_dano_stock" name="Reportar producto dañado"
@@ -14,4 +18,6 @@
     <menuitem id="menu_productos_danados_pos" name="Productos dañados"
               parent="point_of_sale.menu_point_rep" action="action_productos_danados"
               groups="point_of_sale.group_pos_manager" sequence="51"/>
+    <menuitem id="menu_contingencias_stock" name="Contingencias"
+              parent="stock.menu_stock_warehouse_mgmt" action="action_helados_contingencia" sequence="90"/>
 </odoo>

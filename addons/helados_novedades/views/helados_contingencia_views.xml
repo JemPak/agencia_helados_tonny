@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- HU11: contingencias operativas -->
+    <record id="helados_contingencia_form" model="ir.ui.view">
+        <field name="name">helados.contingencia.form</field>
+        <field name="model">helados.contingencia</field>
+        <field name="arch" type="xml">
+            <form string="Contingencia">
+                <header>
+                    <button name="action_cerrar" type="object" string="Cerrar contingencia"
+                            invisible="state != 'abierta'" groups="point_of_sale.group_pos_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_pedidos" type="object" class="oe_stat_button" icon="fa-truck"
+                                invisible="not pedidos_count">
+                            <field name="pedidos_count" widget="statinfo" string="Pedidos afectados"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Fuera de servicio" bg_color="text-bg-danger"
+                            invisible="not fuera_de_servicio"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tipo" readonly="state != 'abierta'"/>
+                            <field name="ubicacion_id" readonly="state != 'abierta'" options="{'no_create': True}"/>
+                            <field name="fecha" readonly="state != 'abierta'"/>
+                        </group>
+                        <group>
+                            <field name="reportado_por_id"/>
+                            <field name="fuera_de_servicio" invisible="not es_vehiculo"/>
+                            <field name="es_vehiculo" invisible="1"/>
+                            <field name="cerrada_por_id" invisible="state != 'cerrada'"/>
+                            <field name="fecha_cierre" invisible="state != 'cerrada'"/>
+                        </group>
+                    </group>
+                    <group string="¿Qué pasó?">
+                        <field name="descripcion" nolabel="1" colspan="2" readonly="state != 'abierta'"/>
+                    </group>
+                    <group string="Acción correctiva (gerente)">
+                        <field name="accion_correctiva" nolabel="1" colspan="2" readonly="state != 'abierta'"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="helados_contingencia_list" model="ir.ui.view">
+        <field name="name">helados.contingencia.list</field>
+        <field name="model">helados.contingencia</field>
+        <field name="arch" type="xml">
+            <list string="Contingencias" decoration-danger="fuera_de_servicio" decoration-muted="state == 'cerrada'">
+                <field name="name"/>
+                <field name="fecha"/>
+                <field name="tipo"/>
+                <field name="ubicacion_id"/>
+                <field name="reportado_por_id"/>
+                <field name="fuera_de_servicio"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="helados_contingencia_search" model="ir.ui.view">
+        <field name="name">helados.contingencia.search</field>
+        <field name="model">helados.contingencia</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="ubicacion_id"/>
+                <filter name="abiertas" string="Abiertas" domain="[('state', '=', 'abierta')]"/>
+                <filter name="fuera_de_servicio" string="Vehículos fuera de servicio" domain="[('fuera_de_servicio', '=', True)]"/>
+                <separator/>
+                <filter name="agrupar_tipo" string="Tipo" context="{'group_by': 'tipo'}"/>
+                <filter name="agrupar_ubicacion" string="Vehículo o lugar" context="{'group_by': 'ubicacion_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_helados_contingencia" model="ir.actions.act_window">
+        <field name="name">Contingencias</field>
+        <field name="res_model">helados.contingencia</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_abiertas': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sin contingencias abiertas</p>
+            <p>Reporte aquí una falla del vehículo, un accidente o la falla de un congelador:
+               el gerente recibe el aviso de inmediato.</p>
+        </field>
+    </record>
+
+    <record id="action_reportar_contingencia" model="ir.actions.act_window">
+        <field name="name">Reportar contingencia</field>
+        <field name="res_model">helados.contingencia</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

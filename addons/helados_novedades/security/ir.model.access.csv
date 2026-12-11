@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_helados_reportar_dano_user,helados.reportar.dano usuario,model_helados_reportar_dano,base.group_user,1,1,1,1
+access_helados_contingencia_user,helados.contingencia usuario,model_helados_contingencia,base.group_user,1,1,1,0
+access_helados_contingencia_manager,helados.contingencia gerente,model_helados_contingencia,point_of_sale.group_pos_manager,1,1,1,1
