@@ -6,12 +6,17 @@ Se ejecuta dentro de `odoo shell` (lo lanza scripts/simular.sh); usa `env`.
 Cada día hábil (lunes a sábado), con el reloj de Odoo puesto en esa fecha:
   07:00  se confirman las solicitudes de compra a Tonny y se reciben las órdenes
          confirmadas hace 2 días o más (bodeguero)
-  07:30  pedidos a domicilio asignados a cada vehículo; cargue de los pedidos y
-         carga extra para venta en ruta; reposición del Local
+  07:30  pedidos a domicilio asignados a cada vehículo (dirección confirmada con el
+         cliente); cargue de los pedidos verificado contra el pedido y carga extra
+         para venta en ruta; reposición del Local
   08:00  apertura de cajas con base de efectivo
   09-17  ventas: cobro de pedidos a domicilio y ventas sueltas (algunas facturadas)
+  12:00  a veces un repartidor reporta producto dañado en su vehículo
   18:00  devolución de sobrantes (a veces con faltantes) y cierre de caja (a veces
          con diferencia; si supera el tope, cierra el gerente)
+  18:30  los sábados, conteo físico de la Cava (a veces con diferencias justificadas)
+Además, a mitad del periodo la Moto 2 tiene una falla: se reporta la contingencia,
+el gerente reprograma sus pedidos al camión y la cierra al día siguiente.
 """
 
 import logging
@@ -105,6 +110,12 @@ def crear_clientes():
                 "country_id": env.ref("base.co").id,
                 "customer_rank": 1,
             })
+        # HU08: dirección y teléfono (ficticios) para poder despachar
+        if not partner.street or not partner.phone:
+            partner.write({
+                "street": partner.street or f"Calle {10 + i} # {i + 2}-{20 + i}",
+                "phone": partner.phone or f"310 000 {1000 + i:04d}",
+            })
         clientes |= partner
     return clientes
 
@@ -132,6 +143,14 @@ def validar(picking, usuario):
     for move in picking.move_ids:
         move.quantity = move.product_uom_qty
     picking.move_ids.picked = True
+    if picking.picking_type_code == "incoming":
+        # HU06: el bodeguero digita el lote de Tonny; el vencimiento lo propone Odoo
+        for linea in picking.move_ids.move_line_ids:
+            if linea.product_id.tracking != "none" and not (linea.lot_name or linea.lot_id):
+                linea.lot_name = f"TONNY-{fields.Date.today():%y%m%d}-{picking.id}"
+    if getattr(picking, "es_cargue_pedido", False):
+        # HU09: verificar lo alistado contra el pedido antes de cargar
+        picking.action_verificar_alistamiento()
     picking.with_context(skip_backorder=True, cancel_backorder=True).button_validate()
 
 
@@ -189,6 +208,8 @@ def pedidos_y_cargue(dia, u, rutas, clientes, catalogo):
             try:
                 with env.cr.savepoint():
                     pedido.action_confirm()
+                    # HU12: el gerente llama al cliente y confirma la dirección
+                    pedido.action_confirmar_direccion()
                     pedidos |= pedido
             except UserError:
                 continue
@@ -215,6 +236,57 @@ def reponer_local(u, catalogo):
         if falta > 0:
             reposicion[p] = min(int(falta), int(libre(p, cava)))
     transferir(cava, local, reposicion, u["bodeguero.demo"])
+
+
+# --- Novedades (HU07, HU10, HU11) -----------------------------------------------------
+
+def reportar_dano(ruta):
+    ubicacion = ruta["ubicacion"]
+    con_existencias = [
+        q.product_id for q in env["stock.quant"].search([("location_id", "=", ubicacion.id), ("quantity", ">=", 1)])
+    ]
+    if not con_existencias:
+        return
+    env["helados.reportar.dano"].with_user(ruta["repartidor"]).create({
+        "ubicacion_id": ubicacion.id,
+        "product_id": rnd.choice(con_existencias).id,
+        "cantidad": 1,
+        "motivo": rnd.choice(["empaque", "cadena_frio", "golpe"]),
+    }).action_reportar()
+
+
+def conteo_fisico(u):
+    conteo = env["helados.conteo"].with_user(u["bodeguero.demo"]).create({})
+    for linea in conteo.linea_ids:
+        contado = linea.cantidad_sistema
+        if contado and rnd.random() < 0.15:
+            contado = max(contado - rnd.randint(1, 2), 0)
+        linea.cantidad_contada = contado
+        if linea.diferencia:
+            linea.motivo_id = env.ref(rnd.choice([
+                "helados_conteo.motivo_error_conteo", "helados_conteo.motivo_danado", "helados_conteo.motivo_perdida",
+            ]))
+    conteo.with_user(u["gerente.demo"]).action_aplicar()
+
+
+def reportar_contingencia(ruta, otra_ruta, u):
+    contingencia = env["helados.contingencia"].with_user(ruta["repartidor"]).create({
+        "tipo": "falla_vehiculo",
+        "ubicacion_id": ruta["ubicacion"].id,
+        "descripcion": "La moto no enciende: falla eléctrica (simulación).",
+    })
+    if contingencia.sudo().pedido_ids:
+        env["helados.reprogramar.pedidos"].with_user(u["gerente.demo"]).create({
+            "contingencia_id": contingencia.id, "vehiculo_id": otra_ruta["ubicacion"].id,
+            "repartidor_id": otra_ruta["repartidor"].id,
+        }).action_reprogramar()
+    return contingencia
+
+
+def cerrar_contingencia(contingencia, u):
+    contingencia = contingencia.with_user(u["gerente.demo"])
+    contingencia.accion_correctiva = "Se cambió la batería en el taller; la moto vuelve a ruta."
+    contingencia.action_cerrar()
 
 
 # --- Punto de Venta --------------------------------------------------------------
@@ -343,12 +415,21 @@ def simular():
     ]
     config_local = env.ref("helados_pos.pos_config_local")
 
+    dia_contingencia = dias[len(dias) // 2]
+    contingencia = None
     for dia in dias:
         with freeze_time(a_utc(dia, 7)):
             compras_del_dia(dia, u)
+            if contingencia:
+                cerrar_contingencia(contingencia, u)
+                contingencia = None
         with freeze_time(a_utc(dia, 7, 30)):
             pedidos = pedidos_y_cargue(dia, u, rutas, clientes, catalogo)
             reponer_local(u, catalogo)
+        if dia == dia_contingencia:
+            with freeze_time(a_utc(dia, 7, 45)):
+                # Los pedidos de la Moto 2 pasan al camión (se venden en su ruta)
+                contingencia = reportar_contingencia(rutas[2], rutas[0], u)
         with freeze_time(a_utc(dia, 8)):
             sesiones = [(r, abrir(r["config"], r["repartidor"])) for r in rutas]
             sesion_local = abrir(config_local, u["vendedora.demo"])
@@ -357,10 +438,17 @@ def simular():
             ventas_del_dia(dia, session, ruta["ubicacion"], de_la_ruta, clientes, catalogo,
                            rnd.randint(*ruta["sueltas"]))
         ventas_del_dia(dia, sesion_local, local, env["sale.order"], clientes, catalogo, rnd.randint(6, 12))
+        with freeze_time(a_utc(dia, 12)):
+            for ruta, _session in sesiones:
+                if rnd.random() < 0.12:
+                    reportar_dano(ruta)
         with freeze_time(a_utc(dia, 18)):
             for ruta, session in sesiones:
                 cerrar(session, ruta["repartidor"], u["gerente.demo"])
             cerrar(sesion_local, u["vendedora.demo"], u["gerente.demo"])
+        if dia.weekday() == 5:
+            with freeze_time(a_utc(dia, 18, 30)):
+                conteo_fisico(u)
         env.cr.commit()
         _logger.info("Día %s listo: %s pedidos a domicilio", dia, len(pedidos))
 
