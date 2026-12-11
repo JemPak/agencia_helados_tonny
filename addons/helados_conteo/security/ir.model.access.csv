@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_helados_conteo_user,helados.conteo bodeguero,model_helados_conteo,stock.group_stock_user,1,1,1,0
+access_helados_conteo_manager,helados.conteo administrador,model_helados_conteo,stock.group_stock_manager,1,1,1,1
+access_helados_conteo_linea_user,helados.conteo.linea bodeguero,model_helados_conteo_linea,stock.group_stock_user,1,1,1,1
+access_helados_motivo_ajuste_user,helados.motivo.ajuste bodeguero,model_helados_motivo_ajuste,stock.group_stock_user,1,0,0,0
+access_helados_motivo_ajuste_manager,helados.motivo.ajuste administrador,model_helados_motivo_ajuste,stock.group_stock_manager,1,1,1,1
