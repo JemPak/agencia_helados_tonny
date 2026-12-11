@@ -9,6 +9,7 @@
     "depends": ["helados_compras", "helados_pos", "product_expiry"],
     "data": [
         "data/vencimientos_data.xml",
+        "views/vencimientos_views.xml",
     ],
     "application": False,
     "installable": True,
