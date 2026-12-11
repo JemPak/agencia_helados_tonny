@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lotes y fechas de vencimiento visibles para todos los usuarios internos
+         (equivale a marcar «Lotes y números de serie» y «Fechas de vencimiento»
+         en Inventario > Ajustes). -->
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('stock.group_production_lot'))]"/>
+    </record>
+
+    <data noupdate="1">
+        <!-- Supuestos a validar con la agencia (días) -->
+        <record id="param_vida_util" model="ir.config_parameter">
+            <field name="key">helados_vencimientos.vida_util_dias</field>
+            <field name="value">365</field>
+        </record>
+        <record id="param_dias_alerta" model="ir.config_parameter">
+            <field name="key">helados_vencimientos.dias_alerta</field>
+            <field name="value">30</field>
+        </record>
+
+        <function model="stock.warehouse" name="_helados_configurar_vencimientos"/>
+    </data>
+</odoo>
