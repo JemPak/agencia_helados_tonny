@@ -7,6 +7,9 @@
         <field name="arch" type="xml">
             <form string="Contingencia">
                 <header>
+                    <button name="action_reprogramar" type="object" string="Reprogramar pedidos" class="btn-primary"
+                            invisible="state != 'abierta' or not pedidos_count"
+                            groups="point_of_sale.group_pos_manager"/>
                     <button name="action_cerrar" type="object" string="Cerrar contingencia"
                             invisible="state != 'abierta'" groups="point_of_sale.group_pos_manager"/>
                     <field name="state" widget="statusbar"/>
@@ -98,5 +101,33 @@
         <field name="res_model">helados.contingencia</field>
         <field name="view_mode">form</field>
         <field name="target">current</field>
+    </record>
+
+    <record id="helados_reprogramar_pedidos_form" model="ir.ui.view">
+        <field name="name">helados.reprogramar.pedidos.form</field>
+        <field name="model">helados.reprogramar.pedidos</field>
+        <field name="arch" type="xml">
+            <form string="Reprogramar pedidos">
+                <group>
+                    <field name="contingencia_id"/>
+                    <field name="vehiculo_origen_id"/>
+                    <field name="vehiculo_id" options="{'no_create': True}"/>
+                    <field name="repartidor_id" options="{'no_create': True}"/>
+                </group>
+                <field name="pedido_ids" options="{'no_create': True}">
+                    <list>
+                        <field name="name"/>
+                        <field name="partner_id"/>
+                        <field name="municipio_entrega"/>
+                        <field name="repartidor_id"/>
+                        <field name="amount_total"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_reprogramar" type="object" string="Reprogramar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
     </record>
 </odoo>

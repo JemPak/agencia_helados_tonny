@@ -70,7 +70,8 @@ class SaleOrder(models.Model):
     # --- HU03 escenario 1: asignar repartidor y vehículo -----------------------
 
     def write(self, vals):
-        if "vehiculo_id" in vals:
+        # helados_traslado_vehiculo: la mercancía ya se pasó de un vehículo a otro (HU11)
+        if "vehiculo_id" in vals and not self.env.context.get("helados_traslado_vehiculo"):
             cargados = self.filtered(lambda o: o._helados_cargues().filtered(lambda p: p.state == "done"))
             if cargados:
                 raise UserError(self.env._(

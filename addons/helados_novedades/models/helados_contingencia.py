@@ -121,6 +121,19 @@ class HeladosContingencia(models.Model):
         self.activity_ids.action_feedback(feedback=self.env._("Contingencia cerrada"))
         return True
 
+    def action_reprogramar(self):
+        self.ensure_one()
+        if not self.pedido_ids:
+            raise UserError(self.env._("No hay pedidos pendientes en %s.", self.ubicacion_id.display_name))
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Reprogramar pedidos"),
+            "res_model": "helados.reprogramar.pedidos",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_contingencia_id": self.id},
+        }
+
     def action_ver_pedidos(self):
         self.ensure_one()
         return {
