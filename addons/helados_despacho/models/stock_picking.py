@@ -68,6 +68,10 @@ class StockPicking(models.Model):
     def _helados_errores_despacho(self):
         self.ensure_one()
         errores = []
+        if not self.sale_id.direccion_confirmada:
+            errores.append(self.env._(
+                "confirme con el cliente la dirección de entrega del pedido %s", self.sale_id.name,
+            ))
         if not self.verificado_por_id:
             errores.append(self.env._("verifique el alistamiento contra el pedido"))
         elif self.cantidades_verificadas != self._helados_cantidades_actuales():

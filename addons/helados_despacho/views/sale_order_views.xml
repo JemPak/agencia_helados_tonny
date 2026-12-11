@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- HU12: confirmar la dirección con el cliente antes de despachar -->
+    <record id="view_order_form_direccion" model="ir.ui.view">
+        <field name="name">sale.order.form.direccion</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_confirmar_direccion" type="object" string="Confirmar dirección"
+                        invisible="direccion_confirmada or state == 'cancel'"
+                        help="Llamar al cliente y confirmar dirección y teléfono de entrega (RN10)"/>
+            </xpath>
+            <field name="partner_shipping_id" position="after">
+                <field name="direccion_confirmada" widget="boolean_toggle" readonly="1"/>
+                <field name="direccion_confirmada_por_id" invisible="not direccion_confirmada"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_order_tree_direccion" model="ir.ui.view">
+        <field name="name">sale.order.list.direccion</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="helados_ventas.view_order_tree_ruta"/>
+        <field name="arch" type="xml">
+            <field name="vehiculo_id" position="after">
+                <field name="direccion_confirmada" optional="show" widget="boolean"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_direccion" model="ir.ui.view">
+        <field name="name">sale.order.search.direccion</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="helados_ventas.view_sales_order_filter_ruta"/>
+        <field name="arch" type="xml">
+            <filter name="sin_ruta" position="after">
+                <filter name="direccion_sin_confirmar" string="Dirección sin confirmar"
+                        domain="[('direccion_confirmada', '=', False), ('state', 'in', ('draft', 'sent', 'sale'))]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>
