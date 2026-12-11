@@ -141,6 +141,9 @@ class TestHU04(TransactionCase):
         cargue = pedido._helados_cargues()
         cargue.move_ids.quantity = 4
         cargue.move_ids.picked = True
+        if getattr(cargue, "es_cargue_pedido", False):  # helados_despacho (HU09/HU12)
+            pedido.action_confirmar_direccion()
+            cargue.action_verificar_alistamiento()
         cargue.button_validate()
         self.assertEqual(self._en(self.konito, self.camion), 14)
 

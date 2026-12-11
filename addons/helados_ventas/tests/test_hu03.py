@@ -48,7 +48,16 @@ class TestHU03(TransactionCase):
         for move in picking.move_ids:
             move.quantity = move.product_uom_qty
         picking.move_ids.picked = True
+        self._controles_de_despacho(picking)
         picking.button_validate()
+
+    def _controles_de_despacho(self, picking):
+        """Si está instalado helados_despacho (HU09/HU12), antes de cargar se confirma
+        la dirección con el cliente y se verifica lo alistado."""
+        if getattr(picking, "es_cargue_pedido", False):
+            if not picking.sale_id.direccion_confirmada:
+                picking.sale_id.sudo().action_confirmar_direccion()
+            picking.action_verificar_alistamiento()
 
     # --- Configuración ---------------------------------------------------------
 
