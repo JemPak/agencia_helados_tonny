@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- HU07: conteo físico de la Cava -->
+    <record id="helados_conteo_form" model="ir.ui.view">
+        <field name="name">helados.conteo.form</field>
+        <field name="model">helados.conteo</field>
+        <field name="arch" type="xml">
+            <form string="Conteo físico">
+                <header>
+                    <button name="action_actualizar_sistema" type="object" string="Actualizar existencias del sistema"
+                            invisible="state != 'borrador'"/>
+                    <button name="action_cargar_referencias" type="object" string="Cargar referencias"
+                            invisible="state != 'borrador'"/>
+                    <button name="action_aplicar" type="object" string="Aplicar conteo" class="btn-primary"
+                            invisible="state != 'borrador'" groups="stock.group_stock_manager"
+                            confirm="Se ajustarán las existencias a lo contado. ¿Continuar?"/>
+                    <button name="action_cancelar" type="object" string="Cancelar"
+                            invisible="state != 'borrador'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="borrador,aplicado"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="location_id" readonly="state != 'borrador'" options="{'no_create': True}"/>
+                            <field name="fecha" readonly="state != 'borrador'"/>
+                            <field name="responsable_id" readonly="state != 'borrador'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="lineas_con_diferencia"/>
+                            <field name="valor_diferencia"/>
+                            <field name="aplicado_por_id" invisible="state != 'aplicado'"/>
+                            <field name="fecha_aplicacion" invisible="state != 'aplicado'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Referencias" name="referencias">
+                            <field name="linea_ids" readonly="state != 'borrador'">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-danger="contada and diferencia &lt; 0"
+                                      decoration-warning="contada and diferencia &gt; 0"
+                                      decoration-muted="not contada">
+                                    <field name="default_code"/>
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="cantidad_sistema"/>
+                                    <field name="cantidad_contada"/>
+                                    <field name="contada" optional="show"/>
+                                    <field name="diferencia"/>
+                                    <field name="motivo_id" options="{'no_create': True}"
+                                           required="contada and diferencia != 0"/>
+                                    <field name="nota" optional="show"/>
+                                    <field name="valor_diferencia" optional="hide" sum="Total"/>
+                                    <field name="uom_id" optional="hide"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notas" name="notas">
+                            <field name="nota" readonly="state != 'borrador'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="helados_conteo_list" model="ir.ui.view">
+        <field name="name">helados.conteo.list</field>
+        <field name="model">helados.conteo</field>
+        <field name="arch" type="xml">
+            <list string="Conteos físicos" decoration-muted="state == 'cancelado'" decoration-info="state == 'borrador'">
+                <field name="name"/>
+                <field name="fecha"/>
+                <field name="location_id"/>
+                <field name="responsable_id"/>
+                <field name="lineas_con_diferencia"/>
+                <field name="valor_diferencia" sum="Total"/>
+                <field name="aplicado_por_id" optional="show"/>
+                <field name="state"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_helados_conteo" model="ir.actions.act_window">
+        <field name="name">Conteo físico</field>
+        <field name="res_model">helados.conteo</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registre un conteo físico de la Cava</p>
+            <p>Al crearlo se cargan todas las referencias con sus existencias en el sistema.
+               Anote lo contado y justifique cada diferencia antes de aplicarlo.</p>
+        </field>
+    </record>
+
+    <!-- HU07 E4: historial de diferencias -->
+    <record id="helados_conteo_linea_list_historial" model="ir.ui.view">
+        <field name="name">helados.conteo.linea.list.historial</field>
+        <field name="model">helados.conteo.linea</field>
+        <field name="arch" type="xml">
+            <list string="Diferencias de inventario" create="0" edit="0" delete="0"
+                  decoration-danger="diferencia &lt; 0">
+                <field name="fecha"/>
+                <field name="conteo_id"/>
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="cantidad_sistema"/>
+                <field name="cantidad_contada"/>
+                <field name="diferencia" sum="Total"/>
+                <field name="valor_diferencia" sum="Total"/>
+                <field name="motivo_id"/>
+                <field name="nota"/>
+                <field name="aplicado_por_id"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="helados_conteo_linea_pivot" model="ir.ui.view">
+        <field name="name">helados.conteo.linea.pivot</field>
+        <field name="model">helados.conteo.linea</field>
+        <field name="arch" type="xml">
+            <pivot string="Diferencias de inventario">
+                <field name="motivo_id" type="row"/>
+                <field name="fecha" interval="month" type="col"/>
+                <field name="valor_diferencia" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="helados_conteo_linea_search" model="ir.ui.view">
+        <field name="name">helados.conteo.linea.search</field>
+        <field name="model">helados.conteo.linea</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="motivo_id"/>
+                <field name="conteo_id"/>
+                <filter name="faltantes" string="Faltantes" domain="[('diferencia', '&lt;', 0)]"/>
+                <filter name="sobrantes" string="Sobrantes" domain="[('diferencia', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="agrupar_motivo" string="Motivo" context="{'group_by': 'motivo_id'}"/>
+                <filter name="agrupar_producto" string="Producto" context="{'group_by': 'product_id'}"/>
+                <filter name="agrupar_responsable" string="Aplicado por" context="{'group_by': 'aplicado_por_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_helados_diferencias_inventario" model="ir.actions.act_window">
+        <field name="name">Diferencias de inventario</field>
+        <field name="res_model">helados.conteo.linea</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('helados_conteo_linea_list_historial')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('helados_conteo_linea_pivot')})]"/>
+        <field name="domain">[('state', '=', 'aplicado'), ('diferencia', '!=', 0)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sin diferencias registradas</p>
+            <p>Aquí aparece cada diferencia justificada de los conteos aplicados.</p>
+        </field>
+    </record>
+
+    <record id="action_helados_motivo_ajuste" model="ir.actions.act_window">
+        <field name="name">Motivos de diferencia</field>
+        <field name="res_model">helados.motivo.ajuste</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="helados_motivo_ajuste_list" model="ir.ui.view">
+        <field name="name">helados.motivo.ajuste.list</field>
+        <field name="model">helados.motivo.ajuste</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <menuitem id="menu_helados_conteo" name="Conteo físico"
+              parent="stock.menu_stock_adjustments" action="action_helados_conteo" sequence="1"/>
+    <menuitem id="menu_helados_diferencias_inventario" name="Diferencias de inventario"
+              parent="stock.menu_warehouse_report" action="action_helados_diferencias_inventario" sequence="50"/>
+    <menuitem id="menu_helados_motivo_ajuste" name="Motivos de diferencia de inventario"
+              parent="stock.menu_warehouse_config" action="action_helados_motivo_ajuste" sequence="90"/>
+</odoo>

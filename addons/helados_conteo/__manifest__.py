@@ -10,6 +10,7 @@
     "data": [
         "security/ir.model.access.csv",
         "data/conteo_data.xml",
+        "views/helados_conteo_views.xml",
     ],
     "application": False,
     "installable": True,
