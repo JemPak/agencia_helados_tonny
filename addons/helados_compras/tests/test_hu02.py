@@ -148,12 +148,20 @@ class TestHU02(TransactionCase):
         recepcion = orden.picking_ids.filtered(lambda p: p.state == "assigned").with_user(self.bodeguero)
         recepcion.move_ids.quantity = cantidad
         recepcion.move_ids.picked = True
+        self._poner_lotes(recepcion)
         resultado = recepcion.button_validate()
         if isinstance(resultado, dict) and resultado.get("res_model") == "stock.backorder.confirmation":
             self.env["stock.backorder.confirmation"].with_user(self.bodeguero).with_context(
                 resultado["context"]
             ).create({}).process()
         return recepcion
+
+    def _poner_lotes(self, recepcion):
+        """Con la HU06 instalada el catálogo se controla por lote: el bodeguero
+        digita el lote de Tonny al recibir."""
+        for linea in recepcion.move_ids.move_line_ids:
+            if linea.product_id.tracking != "none" and not (linea.lot_name or linea.lot_id):
+                linea.lot_name = f"LOTE-{recepcion.id}-{linea.id}"
 
     def test_e3_recepcion_suma_a_la_cava_y_registra_responsable(self):
         orden = self._confirmar_orden()
