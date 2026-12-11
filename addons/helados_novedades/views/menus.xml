@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Punto de Venta > Novedades de ruta: lo que reporta el repartidor -->
+    <menuitem id="menu_novedades_pos" name="Novedades de ruta"
+              parent="point_of_sale.menu_point_root" sequence="20"/>
+    <menuitem id="menu_reportar_dano_pos" name="Reportar producto dañado"
+              parent="menu_novedades_pos" action="action_helados_reportar_dano" sequence="1"/>
+
+    <!-- Inventario: el bodeguero reporta y el administrador consulta -->
+    <menuitem id="menu_reportar_dano_stock" name="Reportar producto dañado"
+              parent="stock.menu_stock_adjustments" action="action_helados_reportar_dano" sequence="5"/>
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="helados_reportar_dano_form" model="ir.ui.view">
+        <field name="name">helados.reportar.dano.form</field>
+        <field name="model">helados.reportar.dano</field>
+        <field name="arch" type="xml">
+            <form string="Reportar producto dañado">
+                <p class="text-muted">
+                    El producto dañado no se entrega al cliente: se da de baja de donde está y se
+                    avisa al administrador.
+                </p>
+                <group>
+                    <field name="ubicacion_id" options="{'no_create': True}"/>
+                    <field name="product_id" options="{'no_create': True}"/>
+                    <field name="disponible"/>
+                    <field name="cantidad"/>
+                    <field name="motivo"/>
+                    <field name="nota" required="motivo == 'otro'"/>
+                </group>
+                <footer>
+                    <button name="action_reportar" type="object" string="Dar de baja y avisar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_helados_reportar_dano" model="ir.actions.act_window">
+        <field name="name">Reportar producto dañado</field>
+        <field name="res_model">helados.reportar.dano</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
